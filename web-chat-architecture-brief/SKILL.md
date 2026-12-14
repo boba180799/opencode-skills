@@ -45,6 +45,8 @@ public interface ISpeedMonitor
 }
 ```
 
+```
+
 ## 4. Открытые архитектурные проблемы (High / Med)
 <таблица нарушений из architecture-map.md>
 
