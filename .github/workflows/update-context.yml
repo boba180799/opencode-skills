@@ -1,0 +1,33 @@
+name: Update ALL_SKILLS_CONTEXT
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - '**/SKILL.md'
+      - '.github/workflows/update-context.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-context:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate ALL_SKILLS_CONTEXT.md
+        run: |
+          find . -name "SKILL.md" | sort | xargs -I {} sh -c 'printf "\n==================== %s ====================\n\n" "{}"; cat "{}"' > ALL_SKILLS_CONTEXT.md
+
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add ALL_SKILLS_CONTEXT.md
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(ci): auto-update ALL_SKILLS_CONTEXT.md [skip ci]"
+            git push
+          fi
