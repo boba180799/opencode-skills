@@ -18,7 +18,7 @@ description: "Применять при генерации промтов для
   3. `## Ограничения` — что нельзя делать; какие активные SKILL.md применимы (по имени).
   4. `## Критерии приёмки` — проверяемые условия (команды с тихим выводом, диагностики).
   5. `## Non-goals` — что НЕ трогать.
-  6. `## Инструменты` — какие MCP вызывать (Roslyn MCP / Avalonia Docs / XamlMcp) и когда.
+  6. `## Инструменты` — какие MCP вызывать (Roslyn MCP / XamlMcp) и когда.
 - **Small-model & Cache safe (обязательно):**
   - Никаких открытых вопросов («улучши», «оптимизируй») — только конкретные действия с именами символов/файлов.
   - Все имена типов и методов — из `Roslyn MCP Find References`, не «по памяти».
@@ -26,7 +26,7 @@ description: "Применять при генерации промтов для
   - Если размер шага > 3 файлов — отказаться и запросить разбиение (см. `git-safe-refactoring-workflow`).
   - В задаче коммита запрещай `git add -A` / `git add .` — указывай явный список созданных/изменённых путей.
   - При переносе или переименовании `.cs` файлов требовать проверки привязок по имени файла в `.editorconfig` (подавления `CA*`/`IDE*`) и `xmlns` в `.axaml`.
-- **Ссылки на скиллы:** В блоке `Ограничения` перечислить точные `name:` только тех SKILL.md, которые подключены в `~/.lmstudio/skills` (например: `csharp-architecture-solid`, `git-safe-refactoring-workflow`, `desktop-async-memory-safety`, `avalonia-12-mvvm`, `mcp-workflow-tool-routing-dotnet-avalonia`).
+- **Ссылки на скиллы:** В блоке `Ограничения` перечислить точные `name:` только тех SKILL.md, которые подключены в `~/.config/opencode/skills` (например: `csharp-architecture-solid`, `git-safe-refactoring-workflow`, `desktop-async-memory-safety`, `avalonia-12-mvvm`, `mcp-workflow-tool-routing-dotnet-avalonia`).
 - **MCP-маршрутизация:** В блоке `Инструменты` явно указать порядок вызовов. Пример: «Перед изменением — `Roslyn MCP: Find References` для `MainViewModel.StartMonitoringAsync`. После изменения — `Roslyn MCP: diagnostics`».
 - **Приёмка = проверяемо и компактно:**
   - `dotnet build --no-restore -v quiet` (exit 0, 0 errors).
@@ -55,7 +55,7 @@ description: "Применять при генерации промтов для
 5. Коммит: `git add src/MyApp.Core/ISpeedMonitor.cs src/MyApp.Services/SpeedMonitor.cs src/MyApp.UI/ViewModels/MainViewModel.cs src/MyApp.UI/App.axaml.cs && git commit -m "refactor(ui): extract ISpeedMonitor from MainViewModel"`
 
 ## Ограничения
-- Применимые SKILL.md: `csharp-architecture-solid`, `desktop-async-memory-safety`, `avalonia-12-mvvm`, `git-safe-refactoring-workflow`, `mcp-workflow-tool-routing-dotnet-avalonia`.
+- Применимые SKILL.md: `ai-friendly-code-design`, `csharp-architecture-solid`, `desktop-async-memory-safety`, `avalonia-12-mvvm`, `git-safe-refactoring-workflow`, `mcp-workflow-tool-routing-dotnet-avalonia`.
 - Только перечисленные 4 файла. Остальные не трогать.
 - Никаких изменений в XAML (`MainWindow.axaml`).
 - Не менять публичное API `IMetricsService`.
@@ -77,6 +77,52 @@ description: "Применять при генерации промтов для
 - **Avalonia Docs:** не требуется (нет нового UI-API).
 - **XamlMcp:** не требуется (XAML не меняется).
 ````
+==================== ./ai-friendly-code-design/SKILL.md ====================
+
+## name: ai-friendly-code-design
+display-name: "AI-Friendly Code Design (.NET / Avalonia)"
+description: "Применять ВСЕГДА при написании, генерации и рефакторинге C# кода. Гарантирует детерминированный, самодокументируемый и модульный код, который легко анализируется LLM в веб-чате и безопасно редактируется локальной моделью (Qwen4-35B + DFlash2) без переполнения KV-кэша."
+
+### Правила (Rules)
+
+- **Жёсткий лимит размера файла (≤ 250 строк):** Ни один `.cs` файл в `src` не должен превышать 250 строк (включая `using` и XML-комментарии). Это позволяет локальной модели читать файл целиком за один `read` и ускоряет speculative decoding (DFlash2). Крупные классы делить на `partial` по фичам (`ClassName.Feature.cs`) или выносить ответственность в отдельные сервисы.
+- **Строгая атомарность (1 публичный тип = 1 файл):** Запрещено объявлять несколько `class`, `interface`, `record`, `struct` или `enum` в одном файле. Имя файла строго совпадает с именем типа.
+- **Явная типизация (No Ambiguous `var`):**
+  - Использовать `var` **только** когда тип буквально указан в правой части выражения (`var items = new List<Order>();`, `var host = (IMainHost)sender;`).
+  - Для результатов вызовов методов, LINQ и `await` всегда указывать **явный тип** (`User? user = await _repo.GetByIdAsync(id, ct);`). Это исключает лишние вызовы Roslyn MCP при чтении кода и диффов.
+- **Контрактная XML-документация (`<summary>`):** Каждый `public` интерфейс, `record` DTO и публичный метод сервиса обязаны иметь лаконичный `<summary>` (1–2 предложения) с указанием **инвариантов, единиц измерения, поведения при null и возможных исключений**. Запрещено писать комментарии, пересказывающие имя метода.
+- **Запрет неявной «магии»:**
+  - Никакого сканирования сборок для DI (`Scrutor`, reflection) — только явная регистрация `services.AddSingleton<IContract, Implementation>()` в `DependencyInjection.cs` слоя.
+  - Никаких кортежей `(string, int, bool)` в сигнатурах `public` методов — только именованные `sealed record` DTO.
+  - Никаких `dynamic`, скрытых глобальных синглтонов и строковых ключей там, где возможен `enum` или `nameof(...)`.
+- **Детерминированный поток данных (Vertical Slice / Feature-first):** Группировать новые фичи по функциональным папкам (`Features/<FeatureName>/`), располагая рядом контракт, реализацию, DTO и ViewModel. Внутри метода соблюдать линейный поток с ранним возвратом (`Guard Clauses`: `ArgumentNullException.ThrowIfNull`, `ArgumentOutOfRangeException`) вместо глубокой вложенности `if/else` (> 2 уровней).
+- **Предсказуемые шаблоны под DFlash2:** Использовать стандартные идиоматичные конструкции из скиллов `modern-csharp-net`, `avalonia-12-mvvm` и `dotnet-testing-aaa` (`[ObservableProperty]`, `[RelayCommand]`, `// Arrange`, `// Act`, `// Assert`), чтобы черновая модель максимально точно предсказывала токены.
+
+### Эталонный код
+
+```csharp
+namespace MyApp.Core.Features.SpeedMonitoring;
+
+/// <summary>
+/// Измерение текущей скорости генерации токенов за интервал опроса.
+/// </summary>
+/// <param name="TokensPerSecond">Скорость в токенах в секунду (всегда >= 0).</param>
+/// <param name="MeasuredAtUtc">Метка времени замера в UTC.</param>
+public sealed record SpeedSample(double TokensPerSecond, DateTimeOffset MeasuredAtUtc);
+
+// В отдельном файле ISpeedMonitor.cs:
+/// <summary>
+/// Предоставляет актуальные метрики скорости инференса.
+/// </summary>
+public interface ISpeedMonitor
+{
+    /// <summary>
+    /// Возвращает текущий замер скорости. Бросает <see cref="OperationCanceledException"/> при отмене токена.
+    /// </summary>
+    Task<SpeedSample> GetCurrentSpeedAsync(CancellationToken ct);
+}
+```
+
 ==================== ./avalonia-12-mvvm/SKILL.md ====================
 
 ---
@@ -1260,6 +1306,63 @@ slnx_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 ### Выход
 Артефакт ОБЯЗАН содержать фронтматтер (см. п. 1.1) — без него артефакт
 считается невалидным для `slnx-scan-report-validator`.
+
+==================== ./web-chat-architecture-brief/SKILL.md ====================
+
+## name: web-chat-architecture-brief
+display-name: "Web-Chat Architecture Brief Exporter"
+description: "Применять после codebase-architecture-mapper перед отправкой архитектуры проекта в веб-чат ИИ для планирования новых фич или рефакторинга. Собирает самодостаточный .ai/web-chat-brief.md (≤ 25 КБ) со структурой, графом DI, сигнатурами контрактов (без тел методов) и шаблоном запроса."
+
+### Предусловие
+
+- Существуют актуальные `.ai/solution-map.md` и `.ai/architecture-map.md` (проверены через `slnx-scan-report-validator` со статусом `Fresh` или `Fresh-Partial`).
+- Доступен Roslyn MCP для извлечения публичных сигнатур.
+
+### Правила (Rules)
+
+- **Метаданные артефакта:** Сохранять YAML-фронтматтер (`generated_at`, `generated_from_commit`, `slnx_sha256`) из `.ai/solution-map.md` без изменений.
+- **Сжатие контекста (≤ 25 КБ / ≤ 400 строк):** Итоговый файл `.ai/web-chat-brief.md` должен помещаться в одно окно веб-чата без обрезки и содержать только архитектурно значимые данные:
+  1. Сводную таблицу проектов и TFM из `solution-map.md`.
+  2. Описание слоёв, DI-контейнера и MVVM-пар из `architecture-map.md`.
+  3. **Публичные контракты (`public interface`, `public record`, `public enum`)** слоёв Core/Domain/Services, извлечённые через Roslyn MCP: только сигнатуры и XML `<summary>`, **строго без тел методов**.
+  4. Актуальный список нарушений (только приоритеты `High` и `Med`).
+  5. Готовый блок-запрос в конце файла с инструкцией для веб-чата вернуть ответ в формате шагов `S1..SN` для `.ai/refactoring-plan.md`.
+- **Запрещено:** Включать в бриф реализацию методов, XAML-разметку, auto-generated код и содержимое `bin/` / `obj/`.
+
+### Эталонный код (шаблон `.ai/web-chat-brief.md`)
+
+```markdown
+---
+generated_at: 2026-12-14T07:00:00Z
+generated_from_commit: <40-char git SHA>
+slnx_sha256: <sha256>
+---
+
+# Architecture Brief for Web-Chat — <SolutionName>
+
+## 1. Проекты и стек
+<таблица из solution-map.md>
+
+## 2. Слои, DI и MVVM
+<секции Слои, DI Container и MVVM структура из architecture-map.md>
+
+## 3. Публичные контракты и DTO (Roslyn Signatures)
+```csharp
+// MyApp.Core/Features/SpeedMonitoring/ISpeedMonitor.cs
+/// <summary>Предоставляет актуальные метрики скорости инференса.</summary>
+public interface ISpeedMonitor
+{
+    Task<SpeedSample> GetCurrentSpeedAsync(CancellationToken ct);
+}
+```
+
+## 4. Открытые архитектурные проблемы (High / Med)
+<таблица нарушений из architecture-map.md>
+
+## 5. Задача для архитектурного планирования (Веб-чат)
+- **Цель:** [ВПИШИТЕ СЮДА НОВУЮ ФИЧУ ИЛИ ЗАДАЧУ]
+- **Требования к ответу веб-чата:** Спроектируй решение по правилам `ai-friendly-code-design` (файлы ≤ 250 строк, 1 тип = 1 файл, явные типы, XML `<summary>`, Vertical Slice) и выдай готовый план шагов `S1..SN` со статусом `Status: Pending` для вставки в `.ai/refactoring-plan.md`.
+```
 
 ==================== ./wpf-mvvm/SKILL.md ====================
 
