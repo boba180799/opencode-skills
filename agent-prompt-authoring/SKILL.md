@@ -15,7 +15,7 @@ description: "Применять при генерации промтов для
   3. `## Ограничения` — что нельзя делать; какие активные SKILL.md применимы (по имени).
   4. `## Критерии приёмки` — проверяемые условия (команды с тихим выводом, диагностики).
   5. `## Non-goals` — что НЕ трогать.
-  6. `## Инструменты` — какие MCP вызывать (Roslyn MCP / Avalonia Docs / XamlMcp) и когда.
+  6. `## Инструменты` — какие MCP вызывать (Roslyn MCP / XamlMcp) и когда.
 - **Small-model & Cache safe (обязательно):**
   - Никаких открытых вопросов («улучши», «оптимизируй») — только конкретные действия с именами символов/файлов.
   - Все имена типов и методов — из `Roslyn MCP Find References`, не «по памяти».
@@ -23,7 +23,7 @@ description: "Применять при генерации промтов для
   - Если размер шага > 3 файлов — отказаться и запросить разбиение (см. `git-safe-refactoring-workflow`).
   - В задаче коммита запрещай `git add -A` / `git add .` — указывай явный список созданных/изменённых путей.
   - При переносе или переименовании `.cs` файлов требовать проверки привязок по имени файла в `.editorconfig` (подавления `CA*`/`IDE*`) и `xmlns` в `.axaml`.
-- **Ссылки на скиллы:** В блоке `Ограничения` перечислить точные `name:` только тех SKILL.md, которые подключены в `~/.lmstudio/skills` (например: `csharp-architecture-solid`, `git-safe-refactoring-workflow`, `desktop-async-memory-safety`, `avalonia-12-mvvm`, `mcp-workflow-tool-routing-dotnet-avalonia`).
+- **Ссылки на скиллы:** В блоке `Ограничения` перечислить точные `name:` только тех SKILL.md, которые подключены в `~/.config/opencode/skills` (например: `csharp-architecture-solid`, `git-safe-refactoring-workflow`, `desktop-async-memory-safety`, `avalonia-12-mvvm`, `mcp-workflow-tool-routing-dotnet-avalonia`).
 - **MCP-маршрутизация:** В блоке `Инструменты` явно указать порядок вызовов. Пример: «Перед изменением — `Roslyn MCP: Find References` для `MainViewModel.StartMonitoringAsync`. После изменения — `Roslyn MCP: diagnostics`».
 - **Приёмка = проверяемо и компактно:**
   - `dotnet build --no-restore -v quiet` (exit 0, 0 errors).
@@ -52,7 +52,7 @@ description: "Применять при генерации промтов для
 5. Коммит: `git add src/MyApp.Core/ISpeedMonitor.cs src/MyApp.Services/SpeedMonitor.cs src/MyApp.UI/ViewModels/MainViewModel.cs src/MyApp.UI/App.axaml.cs && git commit -m "refactor(ui): extract ISpeedMonitor from MainViewModel"`
 
 ## Ограничения
-- Применимые SKILL.md: `csharp-architecture-solid`, `desktop-async-memory-safety`, `avalonia-12-mvvm`, `git-safe-refactoring-workflow`, `mcp-workflow-tool-routing-dotnet-avalonia`.
+- Применимые SKILL.md: `ai-friendly-code-design`, `csharp-architecture-solid`, `desktop-async-memory-safety`, `avalonia-12-mvvm`, `git-safe-refactoring-workflow`, `mcp-workflow-tool-routing-dotnet-avalonia`.
 - Только перечисленные 4 файла. Остальные не трогать.
 - Никаких изменений в XAML (`MainWindow.axaml`).
 - Не менять публичное API `IMetricsService`.
