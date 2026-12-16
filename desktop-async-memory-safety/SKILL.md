@@ -21,6 +21,7 @@ description: Применять при написании асинхронног
 - **Таймеры:** В проектах `.NET 6+` использовать `PeriodicTimer` в цикле `while (await timer.WaitForNextTickAsync(ct))` вместо `System.Timers.Timer`. В `net48` использовать `DispatcherTimer` или `System.Threading.Timer` с обязательной отпиской в `Dispose()`.
 - **Сеть и сокеты:** Запрещено создавать `new HttpClient()` внутри методов или сервисов (приводит к исчерпанию сокетов). Всегда внедрять `HttpClient` или `IHttpClientFactory` через DI.
 - **Утечки памяти:** Обязательно отписываться (`-=`) от всех событий долгоживущих сервисов и статических объектов при уничтожении View/ViewModel.
+- **JSON и Native AOT (.NET 10):** Если проект использует `<PublishAot>true</PublishAot>`, запрещён вызов `JsonSerializer.Serialize`/`Deserialize` без `JsonSerializerContext`. Обязательно объявлять `partial` класс, наследующий `JsonSerializerContext` с атрибутами `[JsonSerializable(typeof(...))]`, и передавать его через `TypeInfoResolver` без предупреждений `IL2026` / `IL3050`.
 
 ### Эталонный код:
 ```csharp

@@ -16,6 +16,9 @@ description: Применять при работе с Avalonia UI версии 
     `:pseudoclass` (`:pointerover`, `:pressed`, `:disabled`) — замена `Style.Triggers`, но **не** `DataTrigger` по данным. Альтернатива — `Converter` в биндинге свойства.
   - `TextBox.Watermark` -> `PlaceholderText`.
   - `DisplayMemberPath` -> `ItemTemplate` с явным `x:DataType`.
+  - **TargetFramework:** поддерживаются `net8.0` и `net10.0` (`netstandard2.0` и `net48` в UI-проектах Avalonia 12 удалены).
+  - **Compiled bindings по умолчанию:** `AvaloniaUseCompiledBindingsByDefault=true` включён из коробки; `{Binding}` компилируется, для динамических привязок использовать явный `{ReflectionBinding}`.
+  - **Удалённые/заменённые API:** `IBinding` → `BindingBase`; `IDataObject` (Drag&Drop / Clipboard) → `IAsyncDataTransfer`; `TitleBar` / `CaptionButtons` → `WindowDrawnDecorations`; пакет `Avalonia.Diagnostics` → `AvaloniaUI.DiagnosticsSupport`.
 - **Структура папок MVVM (1 тип = 1 файл):** View располагаются в `Views/`, ViewModel — в `ViewModels/`, модели и DTO — в `Models/`. Не смешивай несколько DTO или ViewModel в одном `.cs` файле.
 - **Перенос DTO и XAML `xmlns`:** При выносе модели/DTO в `Models/` со сменой `namespace` обязательно обновляй директивы `xmlns` в `.axaml` и `using` в code-behind/тестах.
 - **Экономия контекста при правке XAML:** В `.axaml` правь только изменяемые блоки (`edit`), не перезаписывай и не переформатируй весь файл. Если `Roslyn MCP` после добавления `[ObservableProperty]`/`[RelayCommand]` не видит сгенерированное свойство/команду — проверь через `dotnet build --no-restore -v quiet`.
