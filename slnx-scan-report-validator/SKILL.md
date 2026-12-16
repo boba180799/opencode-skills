@@ -61,6 +61,11 @@ L0/L1 при грязном рабочем дереве по релевантн�
 - Каждый проект из `architecture-map` присутствует в `solution-map`.
 - Каждый символ из `refactoring-plan` присутствует в `architecture-map`.
 - TFM проекта в `architecture-map` == TFM в `solution-map`.
+- Если существует `.ai/web-chat-brief.md`:
+  - `slnx_sha256` и `generated_from_commit` в `web-chat-brief.md` совпадают
+    с `solution-map.md`.
+  - Размер `.ai/web-chat-brief.md` не превышает 25 КБ (иначе → статус
+    `Drift` с рекомендацией пересобрать бриф).
 - Нарушение любого из правил → `Broken (cross-artifact)` с указанием
   артефактов.
 
