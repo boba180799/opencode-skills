@@ -77,6 +77,5 @@ description: "Применять при генерации промтов для
 
 ## Инструменты
 - **Roslyn MCP:** перед правкой — `Find References` на `MainViewModel.StartMonitoringAsync`; после — `diagnostics`.
-- **Avalonia Docs:** не требуется (нет нового UI-API).
 - **XamlMcp:** не требуется (XAML не меняется).
 ````
