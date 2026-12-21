@@ -141,7 +141,7 @@ L0/L1 при грязном рабочем дереве по релевантн�
   **Блокирует** работу агента до регенерации.
 - `Missing-Metadata` — нет фронтматтера. Рекомендуется регенерация.
 
-Приоритет в отчёте: `Broken` > `Drift` > `Resolved` > `Hand-Edited` >
+Приоритет в отчёте: `Broken` > `Drift` > `Resolved` >
 `Missing-Metadata` > `Fresh-Partial` > `Fresh`.
 
 ### Эталонный код
